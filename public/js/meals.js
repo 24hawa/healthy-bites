@@ -8,34 +8,61 @@ document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('meal-search');
     const selectedMealsCount = document.getElementById('selected-meals-count');
 
-    // --- 2. LOCAL STORAGE CART MANAGEMENT ---
-    // Defining addToCart directly within scope so your page logic runs cleanly
+    // --- 2. DATABASE CART MANAGEMENT ---
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
     window.addToCart = function(name, price) {
-        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        cart.push({ name: name, price: parseFloat(price) });
-        localStorage.setItem('cart', JSON.stringify(cart));
-        
-        updateSelectedCount();
-        showNotification(`${name} has been added to your plan!`);
+        fetch('/cart/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: JSON.stringify({ meal: name, price: parseFloat(price) })
+        })
+        .then(r => r.json())
+        .then(data => {
+            // Update cart count in navbar
+            const navCart = document.querySelector('.nav-cart-count');
+            if (navCart) navCart.textContent = data.item_count;
+
+            // Update selected meals count on page
+            if (selectedMealsCount) selectedMealsCount.textContent = data.item_count;
+
+            showNotification(data.message);
+        })
+        .catch(() => showNotification('Could not add to cart. Please try again.'));
     };
 
-    function updateSelectedCount() {
-        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        if (selectedMealsCount) {
-            selectedMealsCount.textContent = cart.length;
-        }
-        // Update navigation cart display if it exists in the DOM header layout
-        const globalCartCount = document.getElementById('cart-count');
-        if (globalCartCount) {
-            globalCartCount.textContent = cart.length;
-        }
-    }
-    updateSelectedCount(); // Initialize count on page load
-
-    // Global helper notification alert placeholder
+    // Global notification toast
     window.showNotification = function(message) {
-        alert(message); // You can style this into a nice toast notification window box layout later!
+        // Remove existing notification if any
+        const existing = document.getElementById('hb-notification');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.id = 'hb-notification';
+        toast.textContent = message;
+        toast.style.cssText = `
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: #2D5016;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeIn 0.3s ease;
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
     };
+
+    // Initialize count on page load from server
+    fetch('/cart/add', { method: 'GET' }).catch(() => {});
 
     // --- 3. FILTER FUNCTIONALITY ---
     filterButtons.forEach(button => {
@@ -64,11 +91,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const matchesDiet = activeDiet === 'all' || cardDiets.includes(activeDiet);
             const matchesSearch = searchTerm === '' || cardTitle.includes(searchTerm) || cardDescription.includes(searchTerm);
 
-            if (matchesCategory && matchesDiet && matchesSearch) {
-                card.style.display = 'block';
-            } else {
-                card.style.display = 'none';
-            }
+            card.style.display = (matchesCategory && matchesDiet && matchesSearch) ? 'block' : 'none';
         });
     }
 
@@ -105,44 +128,27 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // --- 5. AI SUGGESTION MODAL ---
-    const aiSuggestBtn = document.getElementById('ai-suggest-btn'); // Make sure your trigger button uses this ID!
+    const aiSuggestBtn = document.getElementById('ai-suggest-btn');
     const aiModal = document.getElementById('ai-modal');
     const aiForm = document.getElementById('ai-form');
-    const aiResults = document.getElementById('ai-results');
     const closeModal = document.querySelector('.modal .close');
 
     if (aiSuggestBtn) {
-        aiSuggestBtn.addEventListener('click', () => {
-            aiModal.classList.add('show');
-        });
+        aiSuggestBtn.addEventListener('click', () => aiModal.classList.add('show'));
     }
-
     if (closeModal) {
-        closeModal.addEventListener('click', () => {
-            aiModal.classList.remove('show');
-        });
+        closeModal.addEventListener('click', () => aiModal.classList.remove('show'));
     }
-
     window.addEventListener('click', (e) => {
-        if (e.target === aiModal) {
-            aiModal.classList.remove('show');
-        }
+        if (e.target === aiModal) aiModal.classList.remove('show');
     });
 
     if (aiForm) {
         aiForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
             const healthGoal = document.getElementById('health-goal').value;
             const calorieTarget = document.getElementById('calorie-target').value;
-            const restrictions = Array.from(document.querySelectorAll('.checkbox-group input:checked'))
-                .map(cb => cb.value);
-
-            // If you have a results wrapper section block inside your template, show it
-            if (aiResults) {
-                aiResults.classList.remove('hidden');
-            }
-            
+            const restrictions = Array.from(document.querySelectorAll('.checkbox-group input:checked')).map(cb => cb.value);
             const recommendations = getAIRecommendations(healthGoal, restrictions, calorieTarget);
             displayRecommendations(recommendations);
         });
@@ -158,15 +164,10 @@ document.addEventListener('DOMContentLoaded', function() {
             { name: 'Turkey Meatballs', category: 'dinner', price: '15.99', diet: ['dialysis', 'ckd', 'wellness'] }
         ];
 
-        // FIXED: String options matched directly with your HTML Select input option values
         let recommended = allMeals.filter(meal => {
-            if (goal === 'Hemodialysis Management') {
-                return meal.diet.includes('dialysis');
-            } else if (goal === 'Chronic Kidney Disease') {
-                return meal.diet.includes('ckd');
-            } else if (goal === 'Fitness & Muscle Building') {
-                return meal.diet.includes('fitness');
-            }
+            if (goal === 'Hemodialysis Management') return meal.diet.includes('dialysis');
+            else if (goal === 'Chronic Kidney Disease') return meal.diet.includes('ckd');
+            else if (goal === 'Fitness & Muscle Building') return meal.diet.includes('fitness');
             return true;
         });
 
@@ -176,30 +177,18 @@ document.addEventListener('DOMContentLoaded', function() {
     function displayRecommendations(recommendations) {
         const recommendationsDiv = document.getElementById('ai-recommendations');
         if (!recommendationsDiv) return;
-        
         recommendationsDiv.innerHTML = '';
 
         recommendations.forEach(meal => {
             const mealDiv = document.createElement('div');
-            mealDiv.style.cssText = `
-                background: #f5f5f5;
-                padding: 1rem;
-                margin-bottom: 1rem;
-                border-radius: 8px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-            `;
-            
-            // Note: Window.addToCart works directly here now since we bound it globally
+            mealDiv.style.cssText = `background:#f5f5f5;padding:1rem;margin-bottom:1rem;border-radius:8px;display:flex;justify-content:space-between;align-items:center;`;
             mealDiv.innerHTML = `
                 <div>
-                    <h4 style="color: #2D5016; margin-bottom: 0.25rem;">${meal.name}</h4>
-                    <p style="color: #666; font-size: 0.9rem;">${meal.category} • RM ${meal.price}</p>
+                    <h4 style="color:#2D5016;margin-bottom:0.25rem;">${meal.name}</h4>
+                    <p style="color:#666;font-size:0.9rem;">${meal.category} • RM ${meal.price}</p>
                 </div>
                 <button class="btn-primary" onclick="window.addToCart('${meal.name}', '${meal.price}')">Add</button>
             `;
-            
             recommendationsDiv.appendChild(mealDiv);
         });
     }
@@ -210,14 +199,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const chatbotClose = document.getElementById("chatbot-close");
 
     if (chatbotToggle && chatbotWindow) {
-        chatbotToggle.addEventListener("click", () => {
-            chatbotWindow.classList.toggle("hidden");
-        });
-
+        chatbotToggle.addEventListener("click", () => chatbotWindow.classList.toggle("hidden"));
         if (chatbotClose) {
-            chatbotClose.addEventListener("click", () => {
-                chatbotWindow.classList.add("hidden");
-            });
+            chatbotClose.addEventListener("click", () => chatbotWindow.classList.add("hidden"));
         }
     }
 });

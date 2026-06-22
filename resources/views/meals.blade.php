@@ -123,6 +123,6 @@
     </div>
 @endsection
 
-@push('scripts')
+@section('scripts')
     <script src="{{ asset('js/meals.js') }}"></script>
-@endpush
+@endsection
