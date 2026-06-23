@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PlanController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ChatbotController;
 
 Route::view('/', 'home')->name('home');
 Route::view('/meals', 'meals')->name('meals');
@@ -11,6 +12,7 @@ Route::view('/nutrition', 'nutrition')->name('nutrition');
 Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
 Route::get('/plans/{id}', [PlanController::class, 'show'])->name('plans.show');
 Route::view('/signin', 'signin')->name('signin');
+
 use App\Http\Controllers\ProfileController;
 
 
@@ -48,4 +50,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
+Route::view('/plans', 'plans')->name('plans');
+Route::view('/signin', 'signin')->name('signin');
+
+Route::post('/chatbot', [ChatbotController::class, 'chat']);
