@@ -9,22 +9,28 @@ document.addEventListener('DOMContentLoaded', function() {
     const selectedMealsCount = document.getElementById('selected-meals-count');
 
     // --- 2. LOCAL STORAGE CART MANAGEMENT ---
-    // Defining addToCart directly within scope so your page logic runs cleanly
     window.addToCart = function(name, price) {
-        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        // Auth Guard check for global functions (like the dynamically appended AI recommendations)
+        if (typeof isAuthenticated !== 'undefined' && !isAuthenticated) {
+            window.location.href = loginUrl;
+            return;
+        }
+
+        // 🌟 FIX 1: Changed 'cart' to 'healthy_bites_cart'
+        let cart = JSON.parse(localStorage.getItem('healthy_bites_cart') || '[]');
         cart.push({ name: name, price: parseFloat(price) });
-        localStorage.setItem('cart', JSON.stringify(cart));
+        localStorage.setItem('healthy_bites_cart', JSON.stringify(cart));
         
         updateSelectedCount();
         showNotification(`${name} has been added to your plan!`);
     };
 
     function updateSelectedCount() {
-        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        // 🌟 FIX 2: Changed 'cart' to 'healthy_bites_cart'
+        const cart = JSON.parse(localStorage.getItem('healthy_bites_cart') || '[]');
         if (selectedMealsCount) {
             selectedMealsCount.textContent = cart.length;
         }
-        // Update navigation cart display if it exists in the DOM header layout
         const globalCartCount = document.getElementById('cart-count');
         if (globalCartCount) {
             globalCartCount.textContent = cart.length;
@@ -32,12 +38,11 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     updateSelectedCount(); // Initialize count on page load
 
-    // Global helper notification alert placeholder
     window.showNotification = function(message) {
-        alert(message); // You can style this into a nice toast notification window box layout later!
+        alert(message); 
     };
 
-    // --- 3. FILTER FUNCTIONALITY ---
+   // --- 3. FILTER FUNCTIONALITY ---
     filterButtons.forEach(button => {
         button.addEventListener('click', () => {
             filterButtons.forEach(btn => btn.classList.remove('active'));
@@ -56,16 +61,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
         mealCards.forEach(card => {
             const cardCategory = card.dataset.category;
-            const cardDiets = card.dataset.diet ? card.dataset.diet.split(' ') : [];
+            
+            // 🌟 FIX 1: Read the raw slug string directly since slugs are unique single keys
+            const cardDietSlug = card.dataset.diet || ''; 
+            
             const cardTitle = card.querySelector('h3').textContent.toLowerCase();
             const cardDescription = card.querySelector('.meal-description').textContent.toLowerCase();
 
             const matchesCategory = activeCategory === 'all' || cardCategory === activeCategory;
-            const matchesDiet = activeDiet === 'all' || cardDiets.includes(activeDiet);
-            const matchesSearch = searchTerm === '' || cardTitle.includes(searchTerm) || cardDescription.includes(searchTerm);
+            
+            // 🌟 FIX 2: Direct string match comparison instead of breaking arrays apart by spaces
+            const matchesDiet = activeDiet === 'all' || cardDietSlug === activeDiet;
+            
+            const matchesSearch = searchTerm === '' || 
+                                  cardTitle.includes(searchTerm) || 
+                                  cardDescription.includes(searchTerm);
 
             if (matchesCategory && matchesDiet && matchesSearch) {
-                card.style.display = 'block';
+                // 🌟 FIX 3: Clear custom display override so it inherits your native flex/grid rules beautifully
+                card.style.display = ''; 
             } else {
                 card.style.display = 'none';
             }
@@ -75,9 +89,17 @@ document.addEventListener('DOMContentLoaded', function() {
     // --- 4. INTERACTION BUTTON LISTENERS ---
     const addToplanButtons = document.querySelectorAll('.btn-add-to-plan');
     addToplanButtons.forEach(button => {
-        button.addEventListener('click', () => {
+        button.addEventListener('click', (e) => {
+            // Check if global variable from blade identifies user as a visitor
+            if (typeof isAuthenticated !== 'undefined' && !isAuthenticated) {
+                e.preventDefault();
+                window.location.href = loginUrl;
+                return;
+            }
+
+            // 🌟 FIX 3: Extracted with dataset parameters correctly matching your blade variables
             const meal = button.dataset.meal;
-            const price = button.dataset.price;
+            const price = button.dataset.price || 6.90;
             addToCart(meal, price);
         });
     });
@@ -86,12 +108,19 @@ document.addEventListener('DOMContentLoaded', function() {
     favoriteButtons.forEach(button => {
         button.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (button.textContent === '♡') {
-                button.textContent = '♥';
-                button.style.color = '#FF8C00';
-            } else {
-                button.textContent = '♡';
+
+            if (typeof isAuthenticated !== 'undefined' && !isAuthenticated) {
+                e.preventDefault();
+                window.location.href = loginUrl;
+                return;
+            }
+
+            if (button.innerHTML.includes('bi-heart-fill') || button.textContent === '♥') {
+                button.innerHTML = '<i class="bi bi-heart"></i>';
                 button.style.color = '';
+            } else {
+                button.innerHTML = '<i class="bi bi-heart-fill"></i>';
+                button.style.color = '#e53e3e';
             }
         });
     });
@@ -100,12 +129,18 @@ document.addEventListener('DOMContentLoaded', function() {
     customizeButtons.forEach(button => {
         button.addEventListener('click', (e) => {
             e.stopPropagation();
-            showNotification('Customization feature coming soon!');
+
+            if (typeof isAuthenticated !== 'undefined' && !isAuthenticated) {
+                e.preventDefault();
+                window.location.href = loginUrl;
+                return;
+            }
+            // Let your custom popup block intercept this natively!
         });
     });
 
     // --- 5. AI SUGGESTION MODAL ---
-    const aiSuggestBtn = document.getElementById('ai-suggest-btn'); // Make sure your trigger button uses this ID!
+    const aiSuggestBtn = document.getElementById('ai-suggest-btn'); 
     const aiModal = document.getElementById('ai-modal');
     const aiForm = document.getElementById('ai-form');
     const aiResults = document.getElementById('ai-results');
@@ -138,7 +173,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const restrictions = Array.from(document.querySelectorAll('.checkbox-group input:checked'))
                 .map(cb => cb.value);
 
-            // If you have a results wrapper section block inside your template, show it
             if (aiResults) {
                 aiResults.classList.remove('hidden');
             }
@@ -158,7 +192,6 @@ document.addEventListener('DOMContentLoaded', function() {
             { name: 'Turkey Meatballs', category: 'dinner', price: '15.99', diet: ['dialysis', 'ckd', 'wellness'] }
         ];
 
-        // FIXED: String options matched directly with your HTML Select input option values
         let recommended = allMeals.filter(meal => {
             if (goal === 'Hemodialysis Management') {
                 return meal.diet.includes('dialysis');
@@ -191,7 +224,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 align-items: center;
             `;
             
-            // Note: Window.addToCart works directly here now since we bound it globally
             mealDiv.innerHTML = `
                 <div>
                     <h4 style="color: #2D5016; margin-bottom: 0.25rem;">${meal.name}</h4>

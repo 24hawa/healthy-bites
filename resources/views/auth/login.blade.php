@@ -21,6 +21,27 @@
             Sign In
         </h1>
 
+        @if ($errors->any())
+            <div style="
+                background: #fff5f5; 
+                border-left: 4px solid #e53e3e; 
+                padding: 12px 16px; 
+                border-radius: 8px; 
+                margin-bottom: 20px; 
+                color: #c53030;
+                font-size: 0.9rem;
+            ">
+                <ul style="margin: 0; padding-left: 20px;">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('login') }}">
+            @csrf
+
         <form method="POST" action="{{ route('login') }}">
             @csrf
 

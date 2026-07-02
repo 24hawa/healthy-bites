@@ -120,29 +120,77 @@
         </div>
     </section>
 
-    <section style="background: var(--bg-light); padding: 4rem 0;">
-        <div class="container">
-            <h2 class="section-title">Understanding Macronutrients</h2>
-            <div class="users-grid">
-                <div class="user-card">
-                    <h3 style="color: var(--primary-orange); margin-bottom: 0.5rem;">🍗 Protein</h3>
-                    <p><strong>4 calories per gram</strong></p>
-                    <p>Builds and repairs tissues, makes enzymes and hormones. Essential for muscle maintenance and immune function.</p>
+<section class="macronutrients" style="background: var(--bg-light, #f7fafc); padding: 5rem 0;">
+        <div class="container" style="max-width: 1100px; margin: 0 auto;">
+            <h2 class="section-title" style="text-align: center; font-size: 2rem; color: #1a202c; margin-bottom: 3rem; font-weight: 800;">Understanding Macronutrients</h2>
+            
+            <div class="users-grid" style="
+                display: grid; 
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+                gap: 2rem;
+            ">
+                {{-- Macro 1: Protein --}}
+                <div class="user-card" style="
+                    background: #ffffff; padding: 2.5rem 2rem; border-radius: 16px; 
+                    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #edf2f7; 
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.transform='translateY(-8px)';" onmouseout="this.style.transform='none';">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; color: #ff9f43;">
+                        <i class="bi bi-egg-fill" style="font-size: 1.5rem;"></i>
+                        <h3 style="font-size: 1.25rem; color: #2d3748; margin: 0; font-weight: 700;">Protein</h3>
+                    </div>
+                    <p style="display: inline-block; background: #fff4eb; color: #ff9f43; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;">
+                        4 calories per gram
+                    </p>
+                    <p style="color: #718096; margin: 0; line-height: 1.6; font-size: 0.95rem;">Builds and repairs tissues, makes enzymes and hormones. Essential for muscle maintenance and immune function.</p>
                 </div>
-                <div class="user-card">
-                    <h3 style="color: var(--primary-orange); margin-bottom: 0.5rem;">🍚 Carbohydrates</h3>
-                    <p><strong>4 calories per gram</strong></p>
-                    <p>Primary energy source for your body and brain. Choose complex carbs for sustained energy.</p>
+
+                {{-- Macro 2: Carbohydrates --}}
+                <div class="user-card" style="
+                    background: #ffffff; padding: 2.5rem 2rem; border-radius: 16px; 
+                    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #edf2f7; 
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.transform='translateY(-8px)';" onmouseout="this.style.transform='none';">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; color: #2e7d32;">
+                        <i class="bi bi-brightness-high-fill" style="font-size: 1.5rem;"></i>
+                        <h3 style="font-size: 1.25rem; color: #2d3748; margin: 0; font-weight: 700;">Carbohydrates</h3>
+                    </div>
+                    <p style="display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;">
+                        4 calories per gram
+                    </p>
+                    <p style="color: #718096; margin: 0; line-height: 1.6; font-size: 0.95rem;">Primary energy source for your body and brain. Choose complex carbs for sustained energy.</p>
                 </div>
-                <div class="user-card">
-                    <h3 style="color: var(--primary-orange); margin-bottom: 0.5rem;">🥑 Fats</h3>
-                    <p><strong>9 calories per gram</strong></p>
-                    <p>Essential for hormone production, vitamin absorption, and cell health. Focus on healthy unsaturated fats.</p>
+
+                {{-- Macro 3: Fats --}}
+                <div class="user-card" style="
+                    background: #ffffff; padding: 2.5rem 2rem; border-radius: 16px; 
+                    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #edf2f7; 
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.transform='translateY(-8px)';" onmouseout="this.style.transform='none';">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; color: #ff9f43;">
+                        <i class="bi bi-shield-shaded" style="font-size: 1.5rem;"></i>
+                        <h3 style="font-size: 1.25rem; color: #2d3748; margin: 0; font-weight: 700;">Fats</h3>
+                    </div>
+                    <p style="display: inline-block; background: #fff4eb; color: #ff9f43; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;">
+                        9 calories per gram
+                    </p>
+                    <p style="color: #718096; margin: 0; line-height: 1.6; font-size: 0.95rem;">Essential for hormone production, vitamin absorption, and cell health. Focus on healthy unsaturated fats.</p>
                 </div>
-                <div class="user-card">
-                    <h3 style="color: var(--primary-orange); margin-bottom: 0.5rem;">💧 Water</h3>
-                    <p><strong>0 calories</strong></p>
-                    <p>Critical for all body functions. Needs vary based on activity level and health conditions.</p>
+
+                {{-- Macro 4: Water --}}
+                <div class="user-card" style="
+                    background: #ffffff; padding: 2.5rem 2rem; border-radius: 16px; 
+                    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #edf2f7; 
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.transform='translateY(-8px)';" onmouseout="this.style.transform='none';">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; color: #2e7d32;">
+                        <i class="bi bi-droplet-fill" style="font-size: 1.5rem;"></i>
+                        <h3 style="font-size: 1.25rem; color: #2d3748; margin: 0; font-weight: 700;">Water</h3>
+                    </div>
+                    <p style="display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;">
+                        0 calories
+                    </p>
+                    <p style="color: #718096; margin: 0; line-height: 1.6; font-size: 0.95rem;">Critical for all body functions. Needs vary based on activity level and health conditions.</p>
                 </div>
             </div>
         </div>
@@ -223,7 +271,7 @@
         <div class="container">
             <h2>Ready for Nutritionist-Designed Meals?</h2>
             <p>Start your journey to better health with our specialized meal plans</p>
-            <a href="{{ route('meals') }}" class="btn-primary btn-large">Browse Our Meals</a>
+            <a href="{{ route('meals.index') }}" class="btn-primary btn-large">Browse Our Meals</a>
         </div>
     </section>
 @endsection

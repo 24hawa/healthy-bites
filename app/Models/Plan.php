@@ -8,8 +8,18 @@ class Plan extends Model
 {
     protected $fillable = [
         'name',
+        'slug',           // Added
         'description',
         'price',
-        'duration_days',
+        'billing_period', // Changed from duration_days
+        'features',       // Added
+    ];
+
+    /**
+     * The attributes that should be cast.
+     * This automatically turns the features JSON string into a clean PHP array!
+     */
+    protected $casts = [
+        'features' => 'array',
     ];
 }
